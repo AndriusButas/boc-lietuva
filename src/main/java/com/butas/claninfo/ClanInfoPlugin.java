@@ -55,6 +55,7 @@ import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import okhttp3.Call;
 import okhttp3.Callback;
+import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -521,8 +522,16 @@ public class ClanInfoPlugin extends Plugin implements PanelData
 
 		for (ClanContent.Streamer streamer : content.streamers)
 		{
+			// Only ever connects to www.youtube.com, whatever the remote clan.json says
+			HttpUrl liveUrl = LiveStatus.liveCheckUrl(streamer.url);
+			if (liveUrl == null)
+			{
+				log.debug("Skipping stream check for {}: not a YouTube channel link", streamer.name);
+				continue;
+			}
+
 			Request request = new Request.Builder()
-				.url(streamer.url.replaceAll("/+$", "") + "/live")
+				.url(liveUrl)
 				// Skips YouTube's cookie-consent page (non-essential cookies rejected)
 				.header("Cookie", "SOCS=CAI")
 				.header("Accept-Language", "en-US,en;q=0.9")
